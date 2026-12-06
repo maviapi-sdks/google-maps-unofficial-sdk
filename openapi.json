@@ -1,0 +1,2605 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Google Maps API",
+    "version": "2026-12-02",
+    "description": "Structured data from maps.google.com.\n\nEvery request needs an API key in the `Authorization: Bearer <key>` header. Create one at https://maviapi.com/dashboard/keys. A successful request uses one credit, unless its operation says more (`x-credits`). That price covers 200 rows (or the operation's `x-credits-rows`); a request that returns more pays it again for each further page of that many rows. The `x-maviapi-credits` response header says what a request cost. A query param an operation does not take is ignored and named in the `x-maviapi-unknown-params` response header; send the `x-maviapi-strict: 1` request header to have such a request refused with a free `400 unknown_param` instead.\n\nEndpoint reference with live examples: https://maviapi.com/apis/maps-google",
+    "termsOfService": "https://maviapi.com/terms"
+  },
+  "externalDocs": {
+    "description": "API page",
+    "url": "https://maviapi.com/apis/maps-google"
+  },
+  "servers": [
+    {
+      "url": "https://api.maviapi.com/v1/sites/maps-google"
+    }
+  ],
+  "security": [
+    {
+      "maviapiKey": []
+    }
+  ],
+  "paths": {
+    "/nearby_places": {
+      "get": {
+        "operationId": "nearbyPlaces",
+        "summary": "Nearby Places",
+        "description": "Places of a given kind near a latitude/longitude, up to ~20 per page.\n\nEach place has distance_m from the given point. Page with offset (20 per page). Fields Google does not give are null.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
+        "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
+        "parameters": [
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "description": "latitude of the point to search around (default Times Square, New York)",
+            "schema": {
+              "type": "number",
+              "default": 40.758
+            },
+            "example": 40.758
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "description": "longitude of the point to search around",
+            "schema": {
+              "type": "number",
+              "default": -73.9855
+            },
+            "example": -73.9855
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "kind of place to look for, e.g. \"restaurants\", \"coffee\", \"hotels\", \"pharmacy\", \"atm\", \"things to do\", \"gas station\"; may also be a name such as \"Starbucks\"",
+            "schema": {
+              "type": "string",
+              "default": "restaurants"
+            },
+            "example": "restaurants"
+          },
+          {
+            "name": "radius_m",
+            "in": "query",
+            "required": false,
+            "description": "approximate radius in metres of the area searched around the point",
+            "schema": {
+              "type": "number",
+              "default": 1000
+            },
+            "example": 1000
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "number of results to skip, for paging (20 per page: 0, 20, 40, ...)",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "sort_by_distance",
+            "in": "query",
+            "required": false,
+            "description": "true to order results nearest first instead of Google's relevance order",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": false
+          },
+          {
+            "name": "hl",
+            "in": "query",
+            "required": false,
+            "description": "language code for the results, e.g. \"en\", \"de\"",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "example": "en"
+          },
+          {
+            "name": "gl",
+            "in": "query",
+            "required": false,
+            "description": "country code for the results, e.g. \"us\", \"gb\"",
+            "schema": {
+              "type": "string",
+              "default": "us"
+            },
+            "example": "us"
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": 40.758
+                    },
+                    "lng": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": -73.9855
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "restaurants"
+                    },
+                    "count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "example": 20
+                    },
+                    "places": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "LOS TACOS No.1"
+                          },
+                          "place_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "ChIJ6WooklRYwokR3qd-J59t-k0"
+                          },
+                          "feature_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "0x89c2585492286ae9:0x4dfa6d9f277ea7de"
+                          },
+                          "address": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "229 W 43rd St, New York, NY 10036"
+                          },
+                          "address_parts": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "229 W 43rd St"
+                            }
+                          },
+                          "lat": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 40.7573976
+                          },
+                          "lng": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": -73.98746299999999
+                          },
+                          "categories": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "Taco restaurant"
+                            }
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 4.8
+                          },
+                          "reviews_count": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 16548
+                          },
+                          "price_level": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "phone": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "website": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://www.lostacos1.com/location/los-tacos-times-square/"
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Small pit stop with standing tables serving authentic Mexican street food."
+                          },
+                          "hours": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "Friday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–12 AM"
+                              },
+                              "Saturday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–12 AM"
+                              },
+                              "Sunday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–10 PM"
+                              },
+                              "Monday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–12 AM"
+                              },
+                              "Tuesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–12 AM"
+                              },
+                              "Wednesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–12 AM"
+                              },
+                              "Thursday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "11 AM–3 PM"
+                              }
+                            }
+                          },
+                          "open_status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Open · Closes 12 AM"
+                          },
+                          "timezone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "America/New_York"
+                          },
+                          "neighborhood": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "New York, NY"
+                          },
+                          "thumbnail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLeVaDEli-utf6Qx2Q8bLcWhpAOU1-NF_TXIxsn0sECrbyFhu5w_Rozs5aDJC1TnWp9eoYO1usteC0ugswUKJ04Gqh8NfOMKP_2oThbU0qXbCaZ63x93ZIrDWOZgacswSpjE58-z3w=w122-h92-k-no"
+                          },
+                          "google_maps_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://www.google.com/maps/place/?q=place_id:ChIJ6WooklRYwokR3qd-J59t-k0"
+                          },
+                          "distance_m": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 178
+                          }
+                        }
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        },
+                        "next_cursor": {
+                          "$ref": "#/components/schemas/NextCursor"
+                        }
+                      }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "410": {
+            "$ref": "#/components/responses/CursorExpired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/place_details": {
+      "get": {
+        "operationId": "placeDetails",
+        "summary": "Place Details",
+        "description": "Full details of one Google Maps place, by place_id or feature_id.\n\nFields Google does not give are null.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
+        "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "query",
+            "required": false,
+            "description": "Google place ID (e.g. \"ChIJ32WYJnsbdkgR1FckbQTtMk8\"), as returned in `place_id` by search_places / nearby_places",
+            "schema": {
+              "type": "string",
+              "default": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+            },
+            "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+          },
+          {
+            "name": "feature_id",
+            "in": "query",
+            "required": false,
+            "description": "Google Maps feature ID (e.g. \"0x48761b7b269865df:0x4f32ed046d2457d4\"), as returned in `feature_id`; when given it is used instead of place_id and the call is faster",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hl",
+            "in": "query",
+            "required": false,
+            "description": "language code for the results, e.g. \"en\", \"de\"",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "example": "en"
+          },
+          {
+            "name": "gl",
+            "in": "query",
+            "required": false,
+            "description": "country code for the results, e.g. \"us\", \"gb\"",
+            "schema": {
+              "type": "string",
+              "default": "us"
+            },
+            "example": "us"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Archetype Coffee"
+                    },
+                    "place_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                    },
+                    "feature_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "0x48761b7b269865df:0x4f32ed046d2457d4"
+                    },
+                    "address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "31 Riding House St, London W1W 7DY, United Kingdom"
+                    },
+                    "address_parts": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "31 Riding House St"
+                      }
+                    },
+                    "lat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": 51.518557699999995
+                    },
+                    "lng": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": -0.1409618
+                    },
+                    "categories": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "Coffee shop"
+                      }
+                    },
+                    "rating": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": 4.9
+                    },
+                    "reviews_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "example": 425
+                    },
+                    "price_level": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "phone": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "website": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "description": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "hours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "Friday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8:30 AM–4 PM"
+                        },
+                        "Saturday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "10 AM–4 PM"
+                        },
+                        "Sunday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "10 AM–4 PM"
+                        },
+                        "Monday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Tuesday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Wednesday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Thursday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        }
+                      }
+                    },
+                    "open_status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Closed · Opens 10 AM Sat"
+                    },
+                    "timezone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Europe/London"
+                    },
+                    "neighborhood": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "London, United Kingdom"
+                    },
+                    "thumbnail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=CzgYGp88bui_e_sMbowjMQ&cb_client=search.gws-prod.grass&w=211&h=120&yaw=359.82324&pitch=6.136107&thumbfov=100"
+                    },
+                    "google_maps_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "https://www.google.com/maps/place/?q=place_id:ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                    },
+                    "owner_description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Archetype is a vibrant community coffee shop in Fitzrovia, situated between Regent's Park and Oxford Street.\n\nThe small seating area is reserved for conversation and rest. No laptops are allowed."
+                    },
+                    "attributes": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "Accessibility": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Assistive hearing loop"
+                              },
+                              "available": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": false
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "review_snippets": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Just a small place with a few seats so a cosy vibe."
+                          },
+                          "rating": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 5
+                          }
+                        }
+                      }
+                    },
+                    "review_topics": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topic": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "friendly barista"
+                          },
+                          "mentions": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 38
+                          }
+                        }
+                      }
+                    },
+                    "photos": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLf9SVfaD87ncR5wrtMj_-zeY1UKGrJ6RCGnxVxl4CzRB0Oqum350gW_xVHbBVPQPzRep2YOEqbqLxsyLnGMZGqbfD8PiTmH_1EMXCpE5A0pJQAWGzhxdR_h3rK3rIjECErWvWD6=w1024-h768-k-no"
+                      }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/place_details_with_status": {
+      "get": {
+        "operationId": "placeDetailsWithStatus",
+        "summary": "Place Details V2",
+        "description": "Full details of one Google Maps place, as place_details plus its business status.\n\nbusiness_status is \"OPERATIONAL\", \"CLOSED_PERMANENTLY\" or \"CLOSED_TEMPORARILY\" (null only when Google shows no status). Other fields Google does not give are null.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
+        "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
+        "parameters": [
+          {
+            "name": "place_id",
+            "in": "query",
+            "required": false,
+            "description": "Google place ID (e.g. \"ChIJ32WYJnsbdkgR1FckbQTtMk8\"), as returned in `place_id` by search_places / nearby_places",
+            "schema": {
+              "type": "string",
+              "default": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+            },
+            "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+          },
+          {
+            "name": "feature_id",
+            "in": "query",
+            "required": false,
+            "description": "Google Maps feature ID (e.g. \"0x47c6098d7d832a0f:0x9d8f878939adfa9f\"), as returned in `feature_id`; when given it is used instead of place_id and the call is faster",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hl",
+            "in": "query",
+            "required": false,
+            "description": "language code for the results, e.g. \"en\", \"de\"",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "example": "en"
+          },
+          {
+            "name": "gl",
+            "in": "query",
+            "required": false,
+            "description": "country code for the results, e.g. \"us\", \"gb\"",
+            "schema": {
+              "type": "string",
+              "default": "us"
+            },
+            "example": "us"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Archetype Coffee"
+                    },
+                    "place_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                    },
+                    "feature_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "0x48761b7b269865df:0x4f32ed046d2457d4"
+                    },
+                    "address": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "31 Riding House St, London W1W 7DY, United Kingdom"
+                    },
+                    "address_parts": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "31 Riding House St"
+                      }
+                    },
+                    "lat": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": 51.518557699999995
+                    },
+                    "lng": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": -0.1409618
+                    },
+                    "categories": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "Coffee shop"
+                      }
+                    },
+                    "rating": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "example": 4.9
+                    },
+                    "reviews_count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "example": 425
+                    },
+                    "price_level": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "phone": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "website": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "description": {
+                      "type": "null",
+                      "example": null
+                    },
+                    "hours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "Friday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8:30 AM–4 PM"
+                        },
+                        "Saturday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "10 AM–4 PM"
+                        },
+                        "Sunday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "10 AM–4 PM"
+                        },
+                        "Monday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Tuesday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Wednesday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        },
+                        "Thursday": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "example": "8 AM–4 PM"
+                        }
+                      }
+                    },
+                    "open_status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Closed · Opens 10 AM Sat"
+                    },
+                    "timezone": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Europe/London"
+                    },
+                    "neighborhood": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "London, United Kingdom"
+                    },
+                    "thumbnail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=CzgYGp88bui_e_sMbowjMQ&cb_client=search.gws-prod.grass&w=211&h=120&yaw=359.82324&pitch=6.136107&thumbfov=100"
+                    },
+                    "google_maps_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "https://www.google.com/maps/place/?q=place_id:ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                    },
+                    "owner_description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "Archetype is a vibrant community coffee shop in Fitzrovia, situated between Regent's Park and Oxford Street.\n\nThe small seating area is reserved for conversation and rest. No laptops are allowed."
+                    },
+                    "attributes": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "Accessibility": {
+                          "type": [
+                            "array",
+                            "null"
+                          ],
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "Assistive hearing loop"
+                              },
+                              "available": {
+                                "type": [
+                                  "boolean",
+                                  "null"
+                                ],
+                                "example": false
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "review_snippets": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Just a small place with a few seats so a cosy vibe."
+                          },
+                          "rating": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 5
+                          }
+                        }
+                      }
+                    },
+                    "review_topics": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topic": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "friendly barista"
+                          },
+                          "mentions": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 38
+                          }
+                        }
+                      }
+                    },
+                    "photos": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string",
+                        "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLf9SVfaD87ncR5wrtMj_-zeY1UKGrJ6RCGnxVxl4CzRB0Oqum350gW_xVHbBVPQPzRep2YOEqbqLxsyLnGMZGqbfD8PiTmH_1EMXCpE5A0pJQAWGzhxdR_h3rK3rIjECErWvWD6=w1024-h768-k-no"
+                      }
+                    },
+                    "business_status": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "OPERATIONAL"
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/search_places": {
+      "get": {
+        "operationId": "searchPlaces",
+        "summary": "Search Places",
+        "description": "Google Maps places matching a text query (a name, a business type or both) around a location, up to ~20 per page.\n\nPage with offset (20 per page). Fields Google does not give are null.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
+        "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "what to search for; may contain a place name, a category, or an address/city",
+            "schema": {
+              "type": "string",
+              "default": "coffee"
+            },
+            "example": "coffee"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "description": "latitude of the map centre used to bias results (default central London)",
+            "schema": {
+              "type": "number",
+              "default": 51.5072
+            },
+            "example": 51.5072
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "description": "longitude of the map centre used to bias results",
+            "schema": {
+              "type": "number",
+              "default": -0.1276
+            },
+            "example": -0.1276
+          },
+          {
+            "name": "radius_m",
+            "in": "query",
+            "required": false,
+            "description": "approximate search area radius in metres around lat/lng",
+            "schema": {
+              "type": "number",
+              "default": 5000
+            },
+            "example": 5000
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "number of results to skip, for paging (20 per page: 0, 20, 40, ...)",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "hl",
+            "in": "query",
+            "required": false,
+            "description": "language code for the results, e.g. \"en\", \"de\"",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "example": "en"
+          },
+          {
+            "name": "gl",
+            "in": "query",
+            "required": false,
+            "description": "country code for the results, e.g. \"us\", \"gb\"",
+            "schema": {
+              "type": "string",
+              "default": "us"
+            },
+            "example": "us"
+          },
+          {
+            "$ref": "#/components/parameters/Fields"
+          },
+          {
+            "$ref": "#/components/parameters/Cursor"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "coffee"
+                    },
+                    "count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "example": 20
+                    },
+                    "places": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Archetype Coffee"
+                          },
+                          "place_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          },
+                          "feature_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "0x48761b7b269865df:0x4f32ed046d2457d4"
+                          },
+                          "address": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "31 Riding House St, London W1W 7DY, United Kingdom"
+                          },
+                          "address_parts": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "31 Riding House St"
+                            }
+                          },
+                          "lat": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 51.518557699999995
+                          },
+                          "lng": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": -0.1409618
+                          },
+                          "categories": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "Coffee shop"
+                            }
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 4.9
+                          },
+                          "reviews_count": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 425
+                          },
+                          "price_level": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "phone": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "website": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "description": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "hours": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "Friday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8:30 AM–4 PM"
+                              },
+                              "Saturday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              },
+                              "Sunday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              },
+                              "Monday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Tuesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Wednesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Thursday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              }
+                            }
+                          },
+                          "open_status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Closed · Opens 10 AM Sat"
+                          },
+                          "timezone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Europe/London"
+                          },
+                          "neighborhood": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "London, United Kingdom"
+                          },
+                          "thumbnail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLdTXy00y2JYJaNoIyu5GUCxrVjA7NjlpnQgPY5QfJy02o1fOe6k_u3Mv2QHsStBIW-XO7L7To8JjHxaPgPOIUZSFnqiBgakCOwr9KR43JKXmAMV8ef7_gJn57xyXi9hZzvBvwV78Q=w80-h106-k-no"
+                          },
+                          "google_maps_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://www.google.com/maps/place/?q=place_id:ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          }
+                        }
+                      }
+                    },
+                    "pagination": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "has_more": {
+                          "type": "boolean"
+                        },
+                        "next_cursor": {
+                          "$ref": "#/components/schemas/NextCursor"
+                        }
+                      }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "410": {
+            "$ref": "#/components/responses/CursorExpired"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    },
+    "/search_places_with_details": {
+      "get": {
+        "operationId": "searchPlacesWithDetails",
+        "summary": "Search Places With Details",
+        "description": "Google Maps places matching a text query around a location, with full details of the top matches, in one call.\n\nReturns the same query, count and places as search_places, plus details for each of the first details_limit places (same order), exactly what place_details_v2 returns for it.\n\nEach successful request uses 5 credits.\n\nAn answer is kept up to 6 hours and given again to the same request; `age` (or the `Age` header) says how old it is. Send `max_age` in seconds for a younger one, or `max_age=0` to read the site now.",
+        "x-credits": 5,
+        "x-maviapi-stored-for": 21600,
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "what to search for; may contain a place name, a category, or an address/city",
+            "schema": {
+              "type": "string",
+              "default": "coffee"
+            },
+            "example": "coffee"
+          },
+          {
+            "name": "lat",
+            "in": "query",
+            "required": false,
+            "description": "latitude of the map centre used to bias results (default central London)",
+            "schema": {
+              "type": "number",
+              "default": 51.5072
+            },
+            "example": 51.5072
+          },
+          {
+            "name": "lng",
+            "in": "query",
+            "required": false,
+            "description": "longitude of the map centre used to bias results",
+            "schema": {
+              "type": "number",
+              "default": -0.1276
+            },
+            "example": -0.1276
+          },
+          {
+            "name": "radius_m",
+            "in": "query",
+            "required": false,
+            "description": "approximate search area radius in metres around lat/lng",
+            "schema": {
+              "type": "number",
+              "default": 5000
+            },
+            "example": 5000
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "number of results to skip, for paging (20 per page: 0, 20, 40, ...)",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            },
+            "example": 0
+          },
+          {
+            "name": "details_limit",
+            "in": "query",
+            "required": false,
+            "description": "how many of the returned places (from the first) to give full details for, 0 to 5",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "hl",
+            "in": "query",
+            "required": false,
+            "description": "language code for the results, e.g. \"en\", \"de\"",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "example": "en"
+          },
+          {
+            "name": "gl",
+            "in": "query",
+            "required": false,
+            "description": "country code for the results, e.g. \"us\", \"gb\"",
+            "schema": {
+              "type": "string",
+              "default": "us"
+            },
+            "example": "us"
+          },
+          {
+            "$ref": "#/components/parameters/MaxAge"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data, as JSON.",
+            "headers": {
+              "RateLimit-Limit": {
+                "description": "Requests the key may make in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Remaining": {
+                "description": "Requests left in the current window.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Reset": {
+                "description": "Seconds until the window starts again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-unknown-params": {
+                "description": "Query params this endpoint does not take, comma separated; they were ignored. Send `x-maviapi-strict: 1` to get a free `400 unknown_param` instead.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Age": {
+                "description": "Seconds since the data was read from the site, as the body's `age`.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "x-maviapi-fetched-at": {
+                "description": "When the data was read from the site (ISO 8601, UTC), as the body's `fetched_at`.",
+                "schema": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "coffee"
+                    },
+                    "count": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "example": 20
+                    },
+                    "places": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Archetype Coffee"
+                          },
+                          "place_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          },
+                          "feature_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "0x48761b7b269865df:0x4f32ed046d2457d4"
+                          },
+                          "address": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "31 Riding House St, London W1W 7DY, United Kingdom"
+                          },
+                          "address_parts": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "31 Riding House St"
+                            }
+                          },
+                          "lat": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 51.518557699999995
+                          },
+                          "lng": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": -0.1409618
+                          },
+                          "categories": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "Coffee shop"
+                            }
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 4.9
+                          },
+                          "reviews_count": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 427
+                          },
+                          "price_level": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "phone": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "website": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "description": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "hours": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "Monday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Tuesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Wednesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Thursday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Friday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Saturday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              },
+                              "Sunday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              }
+                            }
+                          },
+                          "open_status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Closed · Opens 8 AM"
+                          },
+                          "timezone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Europe/London"
+                          },
+                          "neighborhood": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "London, United Kingdom"
+                          },
+                          "thumbnail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLcDpf7hLzMJi3z2eOABP9ffzgU_UhhDFE_Ke4OuXtLLg7bL2fJ3pn4s1JYMBKQrFV4oEmYp44_kP5QoGCJbMsYmLht8LhkAZa-JMJdjEqjUz3-M08hV_vMCZe48Om8z9Lcf0oOQFw=w80-h106-k-no"
+                          },
+                          "google_maps_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://www.google.com/maps/place/?q=place_id:ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          }
+                        }
+                      }
+                    },
+                    "details": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Archetype Coffee"
+                          },
+                          "place_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          },
+                          "feature_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "0x48761b7b269865df:0x4f32ed046d2457d4"
+                          },
+                          "address": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "31 Riding House St, London W1W 7DY, United Kingdom"
+                          },
+                          "address_parts": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "31 Riding House St"
+                            }
+                          },
+                          "lat": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 51.518557699999995
+                          },
+                          "lng": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": -0.1409618
+                          },
+                          "categories": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "Coffee shop"
+                            }
+                          },
+                          "rating": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "example": 4.9
+                          },
+                          "reviews_count": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "example": 427
+                          },
+                          "price_level": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "phone": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "website": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "description": {
+                            "type": "null",
+                            "example": null
+                          },
+                          "hours": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "Monday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Tuesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Wednesday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Thursday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Friday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "8 AM–4 PM"
+                              },
+                              "Saturday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              },
+                              "Sunday": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "example": "10 AM–4 PM"
+                              }
+                            }
+                          },
+                          "open_status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Closed · Opens 8 AM"
+                          },
+                          "timezone": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Europe/London"
+                          },
+                          "neighborhood": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "London, United Kingdom"
+                          },
+                          "thumbnail": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=CzgYGp88bui_e_sMbowjMQ&cb_client=search.gws-prod.grass&w=211&h=120&yaw=359.82324&pitch=6.136107&thumbfov=100"
+                          },
+                          "google_maps_url": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "https://www.google.com/maps/place/?q=place_id:ChIJ32WYJnsbdkgR1FckbQTtMk8"
+                          },
+                          "owner_description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "Archetype is a vibrant community coffee shop in Fitzrovia, situated between Regent's Park and Oxford Street.\n\nThe small seating area is reserved for conversation and rest. No laptops are allowed."
+                          },
+                          "attributes": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "Accessibility": {
+                                "type": [
+                                  "array",
+                                  "null"
+                                ],
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "example": "Assistive hearing loop"
+                                    },
+                                    "available": {
+                                      "type": [
+                                        "boolean",
+                                        "null"
+                                      ],
+                                      "example": false
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "review_snippets": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "text": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "example": "Just a small place with a few seats so a cosy vibe."
+                                },
+                                "rating": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ],
+                                  "example": 5
+                                }
+                              }
+                            }
+                          },
+                          "review_topics": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "topic": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "example": "friendly barista"
+                                },
+                                "mentions": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ],
+                                  "example": 38
+                                }
+                              }
+                            }
+                          },
+                          "photos": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string",
+                              "example": "https://lh3.googleusercontent.com/grass-cs/AABkmLfnFCQ3-zDfVZJQoQ17vyli06uX1ojkwAZLZnggLXI-kFHOGgId0kxvkUjSzvOOUw7nZFqZAOtukjsf4NSOAzTibnEmUFAh0XCNZWm1Zyr2PjSYCNhVUws92CcgNk1kQtPdTmmx=w1024-h768-k-no"
+                            }
+                          },
+                          "business_status": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "example": "OPERATIONAL"
+                          }
+                        }
+                      }
+                    },
+                    "fetched_at": {
+                      "$ref": "#/components/schemas/FetchedAt"
+                    },
+                    "age": {
+                      "$ref": "#/components/schemas/Age"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "402": {
+            "$ref": "#/components/responses/CreditLimitReached"
+          },
+          "403": {
+            "$ref": "#/components/responses/AccountSuspended"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
+          },
+          "502": {
+            "$ref": "#/components/responses/UpstreamFailed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "maviapiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Your maviapi API key, sent as `Authorization: Bearer <key>`. Create one at https://maviapi.com/dashboard/keys."
+      }
+    },
+    "parameters": {
+      "Fields": {
+        "name": "fields",
+        "in": "query",
+        "required": false,
+        "description": "Row fields to keep in a list answer, comma separated (at most 50). A dot reaches into an object, or into each object of an array (venue.city). A name no row has is a 400 that lists the fields a row has.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Cursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "description": "pagination.next_cursor of the previous page, sent with the same other params: the next page of the same stored copy of the list, so a walk never skips or repeats a row when the cache refreshes or the site reorders. A cursor for other params is 400 invalid_cursor; a copy that is gone is 410 cursor_expired (start again without cursor).",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "MaxAge": {
+        "name": "max_age",
+        "in": "query",
+        "required": false,
+        "description": "Serve a stored answer only when it was read at most this many seconds ago (0 to 86400); older, the site is read again. Without it a stored answer is served up to the operation's x-maviapi-stored-for seconds old. 0 is refresh=true. Any other value is 400 invalid_max_age.",
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 86400
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Machine-readable code, e.g. `rate_limited`."
+          },
+          "message": {
+            "type": "string",
+            "description": "What went wrong, in a sentence."
+          },
+          "retryable": {
+            "type": "boolean",
+            "description": "Whether the same request may succeed later without any change. When true, wait the seconds in `Retry-After` (if sent) first."
+          }
+        }
+      },
+      "FetchedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time",
+        "description": "When this data was read from the site (ISO 8601, UTC). Also in the x-maviapi-fetched-at header.",
+        "example": "2026-11-25T09:30:00.000Z"
+      },
+      "Age": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Seconds since fetched_at: 0 for a fresh read, more for a stored answer. Also in the Age header.",
+        "example": 0
+      },
+      "NextCursor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Send as `cursor`, with the same other params, for the next page of the same copy of the list; null on the last page."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "A parameter is missing or cannot be used (`bad_request`), or, with the `x-maviapi-strict: 1` request header, a query param the operation does not take was sent (`unknown_param`, with the names in `params`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "bad_request",
+              "message": "Missing required query parameter: q",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No API key was sent, or the key is invalid or revoked (`missing_api_key`, `invalid_api_key`).",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "missing_api_key",
+              "message": "Provide an API key via the Authorization: Bearer <key> header.",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "CreditLimitReached": {
+        "description": "The plan's credits for this period are used up.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "credit_limit_reached",
+              "message": "You've used all 1,000 credits in your Free plan for this period. Upgrade your plan for a higher allotment.",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "AccountSuspended": {
+        "description": "The account that owns the key is suspended.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "account_banned",
+              "message": "Your account is suspended.",
+              "retryable": false
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "Too many requests for this key (`rate_limited`), or too many at once for its plan (`concurrency_limited`). Wait the number of seconds in `Retry-After`.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "rate_limited",
+              "message": "Rate limit exceeded for this API key (600 requests a minute).",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "UpstreamFailed": {
+        "description": "The source site could not be read this time. Retrying later usually works.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds to wait before retrying.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "scrape_failed",
+              "message": "The upstream source could not be fetched",
+              "retryable": true
+            }
+          }
+        }
+      },
+      "CursorExpired": {
+        "description": "The stored copy of the list this cursor walks is gone. Start the list again without cursor.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": "cursor_expired",
+              "message": "The copy of the list this cursor walks is gone. Start the list again without cursor.",
+              "retryable": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

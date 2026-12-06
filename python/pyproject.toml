@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "google-maps-unofficial-sdk"
+version = "0.1.0"
+description = "Unofficial Google Maps API client"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["google-maps", "google-maps-api", "unofficial", "sdk", "maviapi"]
+
+[project.urls]
+Homepage = "https://maviapi.com/apis/maps-google"
+Repository = "https://github.com/maviapi-sdks/google-maps-unofficial-sdk"
+
+[tool.setuptools]
+packages = ["google_maps_sdk"]

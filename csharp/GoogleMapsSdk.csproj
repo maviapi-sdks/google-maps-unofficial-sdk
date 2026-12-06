@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>GoogleMapsSdk</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Unofficial Google Maps API client</Description>
+    <RepositoryUrl>https://github.com/maviapi-sdks/google-maps-unofficial-sdk</RepositoryUrl>
+  </PropertyGroup>
+</Project>

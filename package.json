@@ -1,0 +1,32 @@
+{
+  "name": "google-maps-unofficial-sdk",
+  "version": "0.1.0",
+  "description": "Unofficial Google Maps API client",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./javascript/index.d.ts",
+      "default": "./javascript/index.js"
+    }
+  },
+  "types": "./javascript/index.d.ts",
+  "files": [
+    "javascript"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "google-maps",
+    "google-maps-api",
+    "unofficial",
+    "sdk",
+    "maviapi"
+  ],
+  "homepage": "https://maviapi.com/apis/maps-google",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maviapi-sdks/google-maps-unofficial-sdk.git"
+  },
+  "license": "MIT"
+}
